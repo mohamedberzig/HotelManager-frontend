@@ -1,0 +1,63 @@
+<div class="page-header">
+  <div>
+    <h1>{{ modeEdition ? 'Modifier la chambre' : 'Nouvelle chambre' }}</h1>
+    <p class="subtitle">Les champs marqués * sont obligatoires</p>
+  </div>
+</div>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<div *ngIf="introuvable" class="card empty-state">
+  <h2>Chambre introuvable</h2>
+  <a routerLink="/chambres" class="btn btn-primary">Retour à la liste</a>
+</div>
+
+<div *ngIf="!introuvable" class="card form-card">
+  <form [formGroup]="chambreForm" (ngSubmit)="enregistrer()" novalidate>
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="numero">Numéro *</label>
+        <input id="numero" type="text" formControlName="numero" [class.is-invalid]="champInvalide('numero')" />
+        <div *ngIf="champInvalide('numero')" class="error">
+          <span *ngIf="chambreForm.get('numero')?.hasError('required')">Le numéro est obligatoire.</span>
+          <span *ngIf="chambreForm.get('numero')?.hasError('maxlength')">10 caractères maximum.</span>
+          <span *ngIf="chambreForm.get('numero')?.hasError('pattern')">Lettres, chiffres et tirets uniquement.</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="etage">Étage</label>
+        <input id="etage" type="number" formControlName="etage" [class.is-invalid]="champInvalide('etage')" />
+        <div *ngIf="champInvalide('etage')" class="error">L'étage doit être compris entre 0 et 50.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="typeChambre">Type de chambre *</label>
+        <select id="typeChambre" formControlName="typeChambre" [class.is-invalid]="champInvalide('typeChambre')">
+          <option [ngValue]="null">-- Choisir un type --</option>
+          <option *ngFor="let t of types" [ngValue]="t">{{ t.nom }} ({{ t.prixNuit | currency:'TND':'symbol':'1.2-2' }} / nuit)</option>
+        </select>
+        <div *ngIf="champInvalide('typeChambre')" class="error">Le type de chambre est obligatoire.</div>
+        <small *ngIf="types.length === 0" class="muted">
+          Aucun type disponible : <a routerLink="/types-chambres/new">créer un type de chambre</a>.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="statut">Statut *</label>
+        <select id="statut" formControlName="statut">
+          <option *ngFor="let s of statuts" [ngValue]="s">{{ s | statutLabel }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-light" (click)="annuler()">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="enregistrement">
+        {{ enregistrement ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</div>

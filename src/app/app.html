@@ -1,0 +1,19 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-logo">H</span>
+      <span>{{ titre }}</span>
+    </div>
+    <nav>
+      <a *ngFor="let item of menu"
+         [routerLink]="item.lien"
+         routerLinkActive="active">
+        {{ item.libelle }}
+      </a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

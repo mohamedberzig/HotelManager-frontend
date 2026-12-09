@@ -1,0 +1,31 @@
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<p *ngIf="chargement" class="loading">Chargement...</p>
+
+<div *ngIf="introuvable" class="card empty-state">
+  <h2>Employé introuvable</h2>
+  <p>Aucun enregistrement ne correspond à cet identifiant.</p>
+  <a routerLink="/employes" class="btn btn-primary">Retour à la liste</a>
+</div>
+
+<div *ngIf="employe">
+  <div class="page-header">
+    <div>
+      <a routerLink="/employes" class="back-link">← Employés</a>
+      <h1>{{ employe.prenom }} {{ employe.nom | uppercase }}</h1>
+    </div>
+    <div class="header-actions">
+      <a [routerLink]="['/employes', employe.id, 'edit']" class="btn btn-light">Modifier</a>
+      <button type="button" class="btn btn-danger" (click)="supprimer()">Supprimer</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <dl class="details">
+      <dt>Nom</dt><dd>{{ employe.nom | uppercase }}</dd>
+      <dt>Prénom</dt><dd>{{ employe.prenom }}</dd>
+      <dt>Email</dt><dd>{{ employe.email | lowercase }}</dd>
+      <dt>Poste</dt><dd>{{ employe.poste }}</dd>
+    </dl>
+  </div>
+</div>

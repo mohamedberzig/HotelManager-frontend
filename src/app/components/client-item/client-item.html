@@ -1,0 +1,8 @@
+<td><strong>{{ client.nom | uppercase }}</strong> {{ client.prenom }}</td>
+<td>{{ client.email | lowercase }}</td>
+<td>{{ client.telephone || '—' }}</td>
+<td class="actions">
+  <a [routerLink]="['/clients', client.id]" class="btn btn-light btn-sm">Voir</a>
+  <a [routerLink]="['/clients', client.id, 'edit']" class="btn btn-light btn-sm">Modifier</a>
+  <button type="button" class="btn btn-danger btn-sm" (click)="onSupprimer()">Supprimer</button>
+</td>

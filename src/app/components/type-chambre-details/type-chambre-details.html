@@ -1,0 +1,30 @@
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<p *ngIf="chargement" class="loading">Chargement...</p>
+
+<div *ngIf="introuvable" class="card empty-state">
+  <h2>Type de chambre introuvable</h2>
+  <p>Aucun type de chambre ne correspond à cet identifiant.</p>
+  <a routerLink="/types-chambres" class="btn btn-primary">Retour à la liste</a>
+</div>
+
+<div *ngIf="type">
+  <div class="page-header">
+    <div>
+      <a routerLink="/types-chambres" class="back-link">← Types de chambres</a>
+      <h1>{{ type.nom }}</h1>
+    </div>
+    <div class="header-actions">
+      <a [routerLink]="['/types-chambres', type.id, 'edit']" class="btn btn-light">Modifier</a>
+      <button type="button" class="btn btn-danger" (click)="supprimer()">Supprimer</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <dl class="details">
+      <dt>Nom</dt><dd>{{ type.nom }}</dd>
+      <dt>Description</dt><dd>{{ type.description || '—' }}</dd>
+      <dt>Prix par nuit</dt><dd>{{ type.prixNuit | currency:'TND':'symbol':'1.2-2' }}</dd>
+    </dl>
+  </div>
+</div>

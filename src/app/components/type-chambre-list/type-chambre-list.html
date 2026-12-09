@@ -1,0 +1,39 @@
+<div class="page-header">
+  <div>
+    <h1>Types de chambres</h1>
+    <p class="subtitle">{{ types.length }} type(s) enregistré(s)</p>
+  </div>
+  <a routerLink="/types-chambres/new" class="btn btn-primary">+ Nouveau type</a>
+</div>
+
+<app-alert-message [message]="succes" type="success" (closed)="succes = null"></app-alert-message>
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<div class="card">
+  <div class="toolbar">
+    <app-search-bar placeholder="Rechercher par nom..." (search)="filtre = $event"></app-search-bar>
+  </div>
+
+  <p *ngIf="chargement" class="loading">Chargement...</p>
+
+  <table *ngIf="!chargement" class="table">
+    <thead>
+      <tr><th>Nom</th><th>Description</th><th>Prix / nuit</th><th class="actions">Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let t of typesFiltres">
+        <td><strong>{{ t.nom }}</strong></td>
+        <td class="muted">{{ t.description || '—' }}</td>
+        <td>{{ t.prixNuit | currency:'TND':'symbol':'1.2-2' }}</td>
+        <td class="actions">
+          <a [routerLink]="['/types-chambres', t.id]" class="btn btn-light btn-sm">Voir</a>
+          <a [routerLink]="['/types-chambres', t.id, 'edit']" class="btn btn-light btn-sm">Modifier</a>
+          <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(t)">Supprimer</button>
+        </td>
+      </tr>
+      <tr *ngIf="typesFiltres.length === 0">
+        <td colspan="4" class="empty-row">Aucun type de chambre trouvé.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,63 @@
+<div class="page-header">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p class="subtitle">Vue d'ensemble de l'hôtel, à partir des données du backend</p>
+  </div>
+  <a routerLink="/reservations/new" class="btn btn-primary">+ Nouvelle réservation</a>
+</div>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<div *ngIf="!erreur">
+  <div class="stats-grid">
+    <a class="stat-card" routerLink="/reservations"><span class="stat-value">{{ reservations.length }}</span><span class="stat-label">Réservations</span></a>
+    <a class="stat-card" routerLink="/chambres"><span class="stat-value">{{ chambres.length }}</span><span class="stat-label">Chambres</span></a>
+    <a class="stat-card" routerLink="/clients"><span class="stat-value">{{ nbClients }}</span><span class="stat-label">Clients</span></a>
+    <a class="stat-card" routerLink="/paiements"><span class="stat-value">{{ nbPaiements }}</span><span class="stat-label">Paiements</span></a>
+    <a class="stat-card" routerLink="/types-chambres"><span class="stat-value">{{ nbTypes }}</span><span class="stat-label">Types de chambres</span></a>
+    <a class="stat-card" routerLink="/services"><span class="stat-value">{{ nbServices }}</span><span class="stat-label">Services</span></a>
+    <a class="stat-card" routerLink="/employes"><span class="stat-value">{{ nbEmployes }}</span><span class="stat-label">Employés</span></a>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Chambres par statut</h3>
+      <div *ngFor="let s of statutsChambre" class="stat-row">
+        <app-status-badge [statut]="s"></app-status-badge>
+        <strong>{{ nbChambres(s) }}</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Réservations par statut</h3>
+      <div *ngFor="let s of statutsReservation" class="stat-row">
+        <app-status-badge [statut]="s"></app-status-badge>
+        <strong>{{ nbReservations(s) }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Total des paiements enregistrés</h3>
+    <p class="big-amount">{{ totalPaiements | currency:'TND':'symbol':'1.2-2' }}</p>
+  </div>
+
+  <div class="card">
+    <h3>Réservations récentes</h3>
+    <p *ngIf="reservations.length === 0" class="muted">Aucune réservation.</p>
+    <table *ngIf="reservations.length > 0" class="table">
+      <thead>
+        <tr><th>Client</th><th>Chambre</th><th>Arrivée</th><th>Nuits</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of dernieresReservations" class="clickable" [routerLink]="['/reservations', r.id]">
+          <td>{{ r.client.prenom }} {{ r.client.nom | uppercase }}</td>
+          <td>N° {{ r.chambre.numero }}</td>
+          <td>{{ r.dateDebut | date:'dd/MM/yyyy' }}</td>
+          <td>{{ r.dateDebut | nbNuits: r.dateFin }}</td>
+          <td><app-status-badge [statut]="r.statut"></app-status-badge></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

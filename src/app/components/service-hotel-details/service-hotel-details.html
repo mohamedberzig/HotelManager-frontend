@@ -1,0 +1,30 @@
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<p *ngIf="chargement" class="loading">Chargement...</p>
+
+<div *ngIf="introuvable" class="card empty-state">
+  <h2>Service introuvable</h2>
+  <p>Aucun enregistrement ne correspond à cet identifiant.</p>
+  <a routerLink="/services" class="btn btn-primary">Retour à la liste</a>
+</div>
+
+<div *ngIf="service">
+  <div class="page-header">
+    <div>
+      <a routerLink="/services" class="back-link">← Services de l'hôtel</a>
+      <h1>{{ service.nom }}</h1>
+    </div>
+    <div class="header-actions">
+      <a [routerLink]="['/services', service.id, 'edit']" class="btn btn-light">Modifier</a>
+      <button type="button" class="btn btn-danger" (click)="supprimer()">Supprimer</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <dl class="details">
+      <dt>Nom</dt><dd>{{ service.nom }}</dd>
+      <dt>Description</dt><dd>{{ service.description || '—' }}</dd>
+      <dt>Prix</dt><dd>{{ service.prix | currency:'TND':'symbol':'1.2-2' }}</dd>
+    </dl>
+  </div>
+</div>

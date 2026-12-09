@@ -1,0 +1,48 @@
+<div class="page-header">
+  <div>
+    <h1>{{ modeEdition ? 'Modifier le service' : 'Nouveau service' }}</h1>
+    <p class="subtitle">Les champs marqués * sont obligatoires</p>
+  </div>
+</div>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<div *ngIf="introuvable" class="card empty-state">
+  <h2>Service introuvable</h2>
+  <a routerLink="/services" class="btn btn-primary">Retour à la liste</a>
+</div>
+
+<div *ngIf="!introuvable" class="card form-card">
+  <form [formGroup]="serviceForm" (ngSubmit)="enregistrer()" novalidate>
+    <div class="form-group">
+      <label for="nom">Nom *</label>
+      <input id="nom" type="text" formControlName="nom" [class.is-invalid]="champInvalide('nom')" />
+      <div *ngIf="champInvalide('nom')" class="error">
+        <span *ngIf="serviceForm.get('nom')?.hasError('required')">Le nom est obligatoire.</span>
+        <span *ngIf="serviceForm.get('nom')?.hasError('minlength')">Le nom doit contenir au moins 2 caractères.</span>
+        <span *ngIf="serviceForm.get('nom')?.hasError('maxlength')">50 caractères maximum.</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" rows="3" formControlName="description" [class.is-invalid]="champInvalide('description')"></textarea>
+      <div *ngIf="champInvalide('description')" class="error">255 caractères maximum.</div>
+    </div>
+    <div class="form-group">
+      <label for="prix">Prix (TND) *</label>
+      <input id="prix" type="number" step="0.01" formControlName="prix" [class.is-invalid]="champInvalide('prix')" />
+      <div *ngIf="champInvalide('prix')" class="error">
+        <span *ngIf="serviceForm.get('prix')?.hasError('required')">Le prix est obligatoire.</span>
+        <span *ngIf="serviceForm.get('prix')?.hasError('min')">Le prix ne peut pas être négatif.</span>
+        <span *ngIf="serviceForm.get('prix')?.hasError('max')">Le prix est trop élevé.</span>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-light" (click)="annuler()">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="enregistrement">
+        {{ enregistrement ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</div>

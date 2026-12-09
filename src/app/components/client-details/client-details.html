@@ -1,0 +1,50 @@
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<p *ngIf="chargement" class="loading">Chargement...</p>
+
+<div *ngIf="introuvable" class="card empty-state">
+  <h2>Client introuvable</h2>
+  <p>Aucun client ne correspond à cet identifiant.</p>
+  <a routerLink="/clients" class="btn btn-primary">Retour à la liste</a>
+</div>
+
+<div *ngIf="client">
+  <div class="page-header">
+    <div>
+      <a routerLink="/clients" class="back-link">← Clients</a>
+      <h1>{{ client.prenom }} {{ client.nom | uppercase }}</h1>
+    </div>
+    <div class="header-actions">
+      <a [routerLink]="['/clients', client.id, 'edit']" class="btn btn-light">Modifier</a>
+      <button type="button" class="btn btn-danger" (click)="supprimer()">Supprimer</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <dl class="details">
+      <dt>Nom</dt><dd>{{ client.nom | uppercase }}</dd>
+      <dt>Prénom</dt><dd>{{ client.prenom }}</dd>
+      <dt>Email</dt><dd>{{ client.email | lowercase }}</dd>
+      <dt>Téléphone</dt><dd>{{ client.telephone || '—' }}</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h3>Réservations du client ({{ reservations.length }})</h3>
+    <p *ngIf="reservations.length === 0" class="muted">Ce client n'a aucune réservation.</p>
+    <table *ngIf="reservations.length > 0" class="table">
+      <thead>
+        <tr><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Nuits</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of reservations" class="clickable" [routerLink]="['/reservations', r.id]">
+          <td>N° {{ r.chambre.numero }}</td>
+          <td>{{ r.dateDebut | date:'dd/MM/yyyy' }}</td>
+          <td>{{ r.dateFin | date:'dd/MM/yyyy' }}</td>
+          <td>{{ r.dateDebut | nbNuits: r.dateFin }}</td>
+          <td><app-status-badge [statut]="r.statut"></app-status-badge></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,57 @@
+<div class="page-header">
+  <div>
+    <h1>{{ modeEdition ? 'Modifier le client' : 'Nouveau client' }}</h1>
+    <p class="subtitle">Les champs marqués * sont obligatoires</p>
+  </div>
+</div>
+
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<div *ngIf="introuvable" class="card empty-state">
+  <h2>Client introuvable</h2>
+  <a routerLink="/clients" class="btn btn-primary">Retour à la liste</a>
+</div>
+
+<div *ngIf="!introuvable" class="card form-card">
+  <form [formGroup]="clientForm" (ngSubmit)="enregistrer()" novalidate>
+    <div class="form-group">
+      <label for="nom">Nom *</label>
+      <input id="nom" type="text" formControlName="nom" [class.is-invalid]="champInvalide('nom')" />
+      <div *ngIf="champInvalide('nom')" class="error">
+        <span *ngIf="clientForm.get('nom')?.hasError('required')">Le nom est obligatoire.</span>
+        <span *ngIf="clientForm.get('nom')?.hasError('minlength')">Le nom doit contenir au moins 2 caractères.</span>
+        <span *ngIf="clientForm.get('nom')?.hasError('maxlength')">50 caractères maximum.</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="prenom">Prénom *</label>
+      <input id="prenom" type="text" formControlName="prenom" [class.is-invalid]="champInvalide('prenom')" />
+      <div *ngIf="champInvalide('prenom')" class="error">
+        <span *ngIf="clientForm.get('prenom')?.hasError('required')">Le prénom est obligatoire.</span>
+        <span *ngIf="clientForm.get('prenom')?.hasError('minlength')">Le prénom doit contenir au moins 2 caractères.</span>
+        <span *ngIf="clientForm.get('prenom')?.hasError('maxlength')">50 caractères maximum.</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="email">Email *</label>
+      <input id="email" type="email" formControlName="email" [class.is-invalid]="champInvalide('email')" />
+      <div *ngIf="champInvalide('email')" class="error">
+        <span *ngIf="clientForm.get('email')?.hasError('required')">L'email est obligatoire.</span>
+        <span *ngIf="clientForm.get('email')?.hasError('email')">Format d'email invalide.</span>
+        <span *ngIf="clientForm.get('email')?.hasError('pattern')">L'email doit contenir un domaine complet (ex. nom@site.tn).</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="telephone">Téléphone</label>
+      <input id="telephone" type="tel" formControlName="telephone" [class.is-invalid]="champInvalide('telephone')" />
+      <div *ngIf="champInvalide('telephone')" class="error">Entre 8 et 15 chiffres (espaces et + acceptés).</div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-light" (click)="annuler()">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="enregistrement">
+        {{ enregistrement ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</div>

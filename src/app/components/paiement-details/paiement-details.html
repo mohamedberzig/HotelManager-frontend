@@ -1,0 +1,47 @@
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<p *ngIf="chargement" class="loading">Chargement...</p>
+
+<div *ngIf="introuvable" class="card empty-state">
+  <h2>Paiement introuvable</h2>
+  <p>Aucun paiement ne correspond à cet identifiant.</p>
+  <a routerLink="/paiements" class="btn btn-primary">Retour à la liste</a>
+</div>
+
+<div *ngIf="paiement">
+  <div class="page-header">
+    <div>
+      <a routerLink="/paiements" class="back-link">← Paiements</a>
+      <h1>Paiement de {{ paiement.montant | currency:'TND':'symbol':'1.2-2' }}</h1>
+    </div>
+    <div class="header-actions">
+      <a [routerLink]="['/paiements', paiement.id, 'edit']" class="btn btn-light">Modifier</a>
+      <button type="button" class="btn btn-danger" (click)="supprimer()">Supprimer</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Paiement</h3>
+      <dl class="details">
+        <dt>Montant</dt><dd>{{ paiement.montant | currency:'TND':'symbol':'1.2-2' }}</dd>
+        <dt>Date</dt><dd>{{ paiement.datePaiement | date:'longDate' }}</dd>
+        <dt>Mode</dt><dd>{{ paiement.modePaiement }}</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3>Réservation liée</h3>
+      <dl class="details">
+        <dt>Réservation</dt>
+        <dd><a [routerLink]="['/reservations', paiement.reservation.id]">n° {{ paiement.reservation.id }}</a>
+          <app-status-badge [statut]="paiement.reservation.statut"></app-status-badge></dd>
+        <dt>Client</dt><dd>{{ paiement.reservation.client.prenom }} {{ paiement.reservation.client.nom | uppercase }}</dd>
+        <dt>Chambre</dt><dd>N° {{ paiement.reservation.chambre.numero }}</dd>
+        <dt>Séjour</dt>
+        <dd>{{ paiement.reservation.dateDebut | date:'dd/MM/yyyy' }} → {{ paiement.reservation.dateFin | date:'dd/MM/yyyy' }}
+          ({{ paiement.reservation.dateDebut | nbNuits: paiement.reservation.dateFin }} nuit(s))</dd>
+      </dl>
+    </div>
+  </div>
+</div>

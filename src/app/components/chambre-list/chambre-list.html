@@ -1,0 +1,55 @@
+<div class="page-header">
+  <div>
+    <h1>Chambres</h1>
+    <p class="subtitle">{{ chambres.length }} chambre(s){{ modeDisponibilite ? ' disponible(s) sur la période choisie' : '' }}</p>
+  </div>
+  <a routerLink="/chambres/new" class="btn btn-primary">+ Nouvelle chambre</a>
+</div>
+
+<app-alert-message [message]="succes" type="success" (closed)="succes = null"></app-alert-message>
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<div class="card">
+  <h3>Disponibilités</h3>
+  <div class="inline-form">
+    <label>Arrivée <input type="date" [(ngModel)]="dateDebut" /></label>
+    <label>Départ <input type="date" [(ngModel)]="dateFin" [min]="dateDebut" /></label>
+    <button type="button" class="btn btn-primary" (click)="rechercherDisponibles()">Rechercher</button>
+    <button type="button" class="btn btn-light" *ngIf="modeDisponibilite" (click)="reinitialiser()">Toutes les chambres</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <app-search-bar placeholder="Rechercher par numéro ou type..." (search)="filtre = $event"></app-search-bar>
+    <select [(ngModel)]="statutFiltre">
+      <option value="">Tous les statuts</option>
+      <option *ngFor="let s of statuts" [value]="s">{{ s | statutLabel }}</option>
+    </select>
+  </div>
+
+  <p *ngIf="chargement" class="loading">Chargement...</p>
+
+  <table *ngIf="!chargement" class="table">
+    <thead>
+      <tr><th>Numéro</th><th>Étage</th><th>Type</th><th>Prix / nuit</th><th>Statut</th><th class="actions">Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of chambresFiltrees" [ngClass]="{ 'row-warning': c.statut === 'MAINTENANCE' }">
+        <td><strong>N° {{ c.numero }}</strong></td>
+        <td>{{ c.etage ?? '—' }}</td>
+        <td>{{ c.typeChambre.nom }}</td>
+        <td>{{ c.typeChambre.prixNuit | currency:'TND':'symbol':'1.2-2' }}</td>
+        <td><app-status-badge [statut]="c.statut"></app-status-badge></td>
+        <td class="actions">
+          <a [routerLink]="['/chambres', c.id]" class="btn btn-light btn-sm">Voir</a>
+          <a [routerLink]="['/chambres', c.id, 'edit']" class="btn btn-light btn-sm">Modifier</a>
+          <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(c)">Supprimer</button>
+        </td>
+      </tr>
+      <tr *ngIf="chambresFiltrees.length === 0">
+        <td colspan="6" class="empty-row">Aucune chambre trouvée.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

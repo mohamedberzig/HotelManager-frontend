@@ -1,0 +1,83 @@
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<p *ngIf="chargement" class="loading">Chargement...</p>
+
+<div *ngIf="introuvable" class="card empty-state">
+  <h2>Réservation introuvable</h2>
+  <p>Aucune réservation ne correspond à cet identifiant.</p>
+  <a routerLink="/reservations" class="btn btn-primary">Retour à la liste</a>
+</div>
+
+<div *ngIf="reservation">
+  <div class="page-header">
+    <div>
+      <a routerLink="/reservations" class="back-link">← Réservations</a>
+      <h1>Réservation n° {{ reservation.id }} <app-status-badge [statut]="reservation.statut"></app-status-badge></h1>
+      <p class="subtitle">
+        Du {{ reservation.dateDebut | date:'fullDate' }} au {{ reservation.dateFin | date:'fullDate' }}
+        ({{ reservation.dateDebut | nbNuits: reservation.dateFin }} nuit(s))
+      </p>
+    </div>
+    <div class="header-actions">
+      <a [routerLink]="['/reservations', reservation.id, 'edit']" class="btn btn-light">Modifier</a>
+      <button type="button" class="btn btn-danger" (click)="supprimer()">Supprimer</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Client</h3>
+      <dl class="details">
+        <dt>Nom</dt>
+        <dd><a [routerLink]="['/clients', reservation.client.id]">{{ reservation.client.prenom }} {{ reservation.client.nom | uppercase }}</a></dd>
+        <dt>Email</dt><dd>{{ reservation.client.email | lowercase }}</dd>
+        <dt>Téléphone</dt><dd>{{ reservation.client.telephone || '—' }}</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3>Chambre</h3>
+      <dl class="details">
+        <dt>Numéro</dt>
+        <dd><a [routerLink]="['/chambres', reservation.chambre.id]">N° {{ reservation.chambre.numero }}</a></dd>
+        <dt>Type</dt><dd>{{ reservation.chambre.typeChambre.nom }}</dd>
+        <dt>Prix / nuit</dt><dd>{{ reservation.chambre.typeChambre.prixNuit | currency:'TND':'symbol':'1.2-2' }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Services ({{ reservation.services.length || 0 }})</h3>
+      <p *ngIf="!reservation.services || reservation.services.length === 0" class="muted">Aucun service supplémentaire.</p>
+      <ul class="simple-list">
+        <li *ngFor="let s of reservation.services">
+          <span>{{ s.nom }}</span>
+          <span>{{ s.prix | currency:'TND':'symbol':'1.2-2' }}</span>
+        </li>
+      </ul>
+      <dl class="details">
+        <dt>Employé</dt>
+        <dd><a [routerLink]="['/employes', reservation.employe.id]">{{ reservation.employe.prenom }} {{ reservation.employe.nom | uppercase }}</a> ({{ reservation.employe.poste }})</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3>Montant et paiement</h3>
+      <dl class="details">
+        <dt>Chambre</dt><dd>{{ totalChambre | currency:'TND':'symbol':'1.2-2' }}</dd>
+        <dt>Services</dt><dd>{{ totalServices | currency:'TND':'symbol':'1.2-2' }}</dd>
+        <dt>Estimation totale</dt><dd><strong>{{ totalChambre + totalServices | currency:'TND':'symbol':'1.2-2' }}</strong></dd>
+      </dl>
+      <div *ngIf="paiement" class="paid-box">
+        Payé : <strong>{{ paiement.montant | currency:'TND':'symbol':'1.2-2' }}</strong>
+        le {{ paiement.datePaiement | date:'dd/MM/yyyy' }} ({{ paiement.modePaiement }})
+        — <a [routerLink]="['/paiements', paiement.id]">voir le paiement</a>
+      </div>
+      <div *ngIf="!paiement">
+        <p class="muted">Aucun paiement enregistré.</p>
+        <a routerLink="/paiements/new" class="btn btn-primary btn-sm">Enregistrer un paiement</a>
+      </div>
+    </div>
+  </div>
+</div>

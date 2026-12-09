@@ -1,0 +1,33 @@
+<div class="page-header">
+  <div>
+    <h1>Clients</h1>
+    <p class="subtitle">{{ clients.length }} enregistrement(s)</p>
+  </div>
+  <a routerLink="/clients/new" class="btn btn-primary">+ Nouveau client</a>
+</div>
+
+<app-alert-message [message]="succes" type="success" (closed)="succes = null"></app-alert-message>
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<div class="card">
+  <div class="toolbar">
+    <app-search-bar placeholder="Rechercher par nom, prénom ou email..." (search)="filtre = $event"></app-search-bar>
+  </div>
+
+  <p *ngIf="chargement" class="loading">Chargement...</p>
+
+  <table *ngIf="!chargement" class="table">
+    <thead>
+      <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th class="actions">Actions</th></tr>
+    </thead>
+    <tbody>
+      <!-- Composant enfant : [client] = @Input, (supprimer) = @Output -->
+      <app-client-item *ngFor="let c of clientsFiltres"
+                       [client]="c"
+                       (supprimer)="supprimer($event)"></app-client-item>
+      <tr *ngIf="clientsFiltres.length === 0">
+        <td colspan="4" class="empty-row">Aucun client trouvé.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

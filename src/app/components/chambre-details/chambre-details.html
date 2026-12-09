@@ -1,0 +1,33 @@
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<p *ngIf="chargement" class="loading">Chargement...</p>
+
+<div *ngIf="introuvable" class="card empty-state">
+  <h2>Chambre introuvable</h2>
+  <p>Aucune chambre ne correspond à cet identifiant.</p>
+  <a routerLink="/chambres" class="btn btn-primary">Retour à la liste</a>
+</div>
+
+<div *ngIf="chambre">
+  <div class="page-header">
+    <div>
+      <a routerLink="/chambres" class="back-link">← Chambres</a>
+      <h1>Chambre N° {{ chambre.numero }} <app-status-badge [statut]="chambre.statut"></app-status-badge></h1>
+    </div>
+    <div class="header-actions">
+      <a [routerLink]="['/chambres', chambre.id, 'edit']" class="btn btn-light">Modifier</a>
+      <button type="button" class="btn btn-danger" (click)="supprimer()">Supprimer</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <dl class="details">
+      <dt>Numéro</dt><dd>{{ chambre.numero }}</dd>
+      <dt>Étage</dt><dd>{{ chambre.etage ?? '—' }}</dd>
+      <dt>Type</dt>
+      <dd><a [routerLink]="['/types-chambres', chambre.typeChambre.id]">{{ chambre.typeChambre.nom }}</a></dd>
+      <dt>Description du type</dt><dd>{{ chambre.typeChambre.description || '—' }}</dd>
+      <dt>Prix par nuit</dt><dd>{{ chambre.typeChambre.prixNuit | currency:'TND':'symbol':'1.2-2' }}</dd>
+    </dl>
+  </div>
+</div>

@@ -1,0 +1,46 @@
+<div class="page-header">
+  <div>
+    <h1>Réservations</h1>
+    <p class="subtitle">{{ reservations.length }} réservation(s)</p>
+  </div>
+  <a routerLink="/reservations/new" class="btn btn-primary">+ Nouvelle réservation</a>
+</div>
+
+<app-alert-message [message]="succes" type="success" (closed)="succes = null"></app-alert-message>
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<div class="card">
+  <div class="toolbar">
+    <app-search-bar placeholder="Rechercher par client ou numéro de chambre..." (search)="filtre = $event"></app-search-bar>
+    <select [(ngModel)]="statutFiltre" (ngModelChange)="charger()">
+      <option value="">Tous les statuts</option>
+      <option *ngFor="let s of statuts" [value]="s">{{ s | statutLabel }}</option>
+    </select>
+  </div>
+
+  <p *ngIf="chargement" class="loading">Chargement...</p>
+
+  <table *ngIf="!chargement" class="table">
+    <thead>
+      <tr><th>Client</th><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Nuits</th><th>Statut</th><th class="actions">Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of reservationsFiltrees" [ngClass]="{ 'row-muted': r.statut === 'ANNULEE' }">
+        <td><strong>{{ r.client.nom | uppercase }}</strong> {{ r.client.prenom }}</td>
+        <td>N° {{ r.chambre.numero }}</td>
+        <td>{{ r.dateDebut | date:'dd/MM/yyyy' }}</td>
+        <td>{{ r.dateFin | date:'dd/MM/yyyy' }}</td>
+        <td>{{ r.dateDebut | nbNuits: r.dateFin }}</td>
+        <td><app-status-badge [statut]="r.statut"></app-status-badge></td>
+        <td class="actions">
+          <a [routerLink]="['/reservations', r.id]" class="btn btn-light btn-sm">Voir</a>
+          <a [routerLink]="['/reservations', r.id, 'edit']" class="btn btn-light btn-sm">Modifier</a>
+          <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(r)">Supprimer</button>
+        </td>
+      </tr>
+      <tr *ngIf="reservationsFiltrees.length === 0">
+        <td colspan="7" class="empty-row">Aucune réservation trouvée.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,42 @@
+<div class="page-header">
+  <div>
+    <h1>Paiements</h1>
+    <p class="subtitle">{{ paiements.length }} paiement(s)</p>
+  </div>
+  <a routerLink="/paiements/new" class="btn btn-primary">+ Nouveau paiement</a>
+</div>
+
+<app-alert-message [message]="succes" type="success" (closed)="succes = null"></app-alert-message>
+<app-alert-message [message]="erreur" type="error" (closed)="erreur = null"></app-alert-message>
+
+<div class="card">
+  <div class="toolbar">
+    <app-search-bar placeholder="Rechercher par client ou mode de paiement..." (search)="filtre = $event"></app-search-bar>
+    <span class="total">Total : <strong>{{ total | currency:'TND':'symbol':'1.2-2' }}</strong></span>
+  </div>
+
+  <p *ngIf="chargement" class="loading">Chargement...</p>
+
+  <table *ngIf="!chargement" class="table">
+    <thead>
+      <tr><th>Date</th><th>Client</th><th>Réservation</th><th>Mode</th><th>Montant</th><th class="actions">Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of paiementsFiltres">
+        <td>{{ p.datePaiement | date:'dd/MM/yyyy' }}</td>
+        <td><strong>{{ p.reservation.client.nom | uppercase }}</strong> {{ p.reservation.client.prenom }}</td>
+        <td><a [routerLink]="['/reservations', p.reservation.id]">n° {{ p.reservation.id }} (ch. {{ p.reservation.chambre.numero }})</a></td>
+        <td><span class="tag">{{ p.modePaiement }}</span></td>
+        <td><strong>{{ p.montant | currency:'TND':'symbol':'1.2-2' }}</strong></td>
+        <td class="actions">
+          <a [routerLink]="['/paiements', p.id]" class="btn btn-light btn-sm">Voir</a>
+          <a [routerLink]="['/paiements', p.id, 'edit']" class="btn btn-light btn-sm">Modifier</a>
+          <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(p)">Supprimer</button>
+        </td>
+      </tr>
+      <tr *ngIf="paiementsFiltres.length === 0">
+        <td colspan="6" class="empty-row">Aucun paiement trouvé.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
